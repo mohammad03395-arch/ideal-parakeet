@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -14,7 +15,7 @@ class PictoSpellApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
+        colorSchemeSeed: Colors.deepPurple,
         brightness: Brightness.dark,
       ),
       home: const GameScreen(),
@@ -26,45 +27,47 @@ class WordItem {
   final String en;
   final String category;
   final String difficulty;
-  final IconData icon;
+  final String emoji;
+  final Color cardColor;
   final Map<String, String> translations;
 
   const WordItem({
     required this.en,
     required this.category,
     required this.difficulty,
-    required this.icon,
+    required this.emoji,
+    required this.cardColor,
     required this.translations,
   });
 }
 
 const List<WordItem> wordDatabase = [
-  WordItem(en: 'BED', category: 'home', difficulty: 'easy', icon: Icons.bed, translations: {'en': 'Furniture for sleeping', 'fa': 'تخت خواب', 'ar': 'سرير', 'es': 'Cama', 'tr': 'Yatak'}),
-  WordItem(en: 'CUP', category: 'home', difficulty: 'easy', icon: Icons.coffee, translations: {'en': 'Container for drinking', 'fa': 'فنجان', 'ar': 'كوب', 'es': 'Taza', 'tr': 'Fincan'}),
-  WordItem(en: 'LAMP', category: 'home', difficulty: 'easy', icon: Icons.light, translations: {'en': 'Device giving light', 'fa': 'چراغ / لامپ', 'ar': 'مصباح', 'es': 'Lámpara', 'tr': 'Lamba'}),
-  WordItem(en: 'CHAIR', category: 'home', difficulty: 'normal', icon: Icons.chair, translations: {'en': 'Seat for one person', 'fa': 'صندلی', 'ar': 'كرسي', 'es': 'Silla', 'tr': 'Sandalye'}),
-  WordItem(en: 'MIRROR', category: 'home', difficulty: 'normal', icon: Icons.crop_portrait, translations: {'en': 'Reflects your image', 'fa': 'آینه', 'ar': 'مرآة', 'es': 'Espejo', 'tr': 'Ayna'}),
-  WordItem(en: 'CURTAIN', category: 'home', difficulty: 'hard', icon: Icons.curtains, translations: {'en': 'Cloth over a window', 'fa': 'پرده', 'ar': 'ستارة', 'es': 'Cortina', 'tr': 'Perde'}),
-  WordItem(en: 'CAT', category: 'animals', difficulty: 'easy', icon: Icons.pets, translations: {'en': 'Small furry pet', 'fa': 'گربه', 'ar': 'قطة', 'es': 'Gato', 'tr': 'Kedi'}),
-  WordItem(en: 'DOG', category: 'animals', difficulty: 'easy', icon: Icons.cruelty_free, translations: {'en': 'Loyal barking pet', 'fa': 'سگ', 'ar': 'كلب', 'es': 'Perro', 'tr': 'Köpek'}),
-  WordItem(en: 'BIRD', category: 'animals', difficulty: 'easy', icon: Icons.flutter_dash, translations: {'en': 'Animal with wings', 'fa': 'پرنده', 'ar': 'طائر', 'es': 'Pájaro', 'tr': 'Kuş'}),
-  WordItem(en: 'RABBIT', category: 'animals', difficulty: 'normal', icon: Icons.pest_control_rodent, translations: {'en': 'Animal with long ears', 'fa': 'خرگوش', 'ar': 'أرنب', 'es': 'Conejo', 'tr': 'Tavşan'}),
-  WordItem(en: 'ELEPHANT', category: 'animals', difficulty: 'hard', icon: Icons.forest, translations: {'en': 'Huge grey animal', 'fa': 'فیل', 'ar': 'فيل', 'es': 'Elefante', 'tr': 'Fil'}),
-  WordItem(en: 'EYE', category: 'body', difficulty: 'easy', icon: Icons.visibility, translations: {'en': 'Organ for seeing', 'fa': 'چشم', 'ar': 'عين', 'es': 'Ojo', 'tr': 'Göz'}),
-  WordItem(en: 'HAND', category: 'body', difficulty: 'easy', icon: Icons.back_hand, translations: {'en': 'End of arm with fingers', 'fa': 'دست', 'ar': 'يد', 'es': 'Mano', 'tr': 'El'}),
-  WordItem(en: 'HEART', category: 'body', difficulty: 'normal', icon: Icons.favorite, translations: {'en': 'Organ pumping blood', 'fa': 'قلب', 'ar': 'قلب', 'es': 'Corazón', 'tr': 'Kalp'}),
-  WordItem(en: 'SHOULDER', category: 'body', difficulty: 'hard', icon: Icons.accessibility_new, translations: {'en': 'Joint connecting arm', 'fa': 'شانه', 'ar': 'كتف', 'es': 'Hombro', 'tr': 'Omuz'}),
-  WordItem(en: 'KEY', category: 'everyday', difficulty: 'easy', icon: Icons.vpn_key, translations: {'en': 'Opens a lock', 'fa': 'کلید', 'ar': 'مفتاح', 'es': 'Llave', 'tr': 'Anahtar'}),
-  WordItem(en: 'WATCH', category: 'everyday', difficulty: 'normal', icon: Icons.watch, translations: {'en': 'Worn on the wrist', 'fa': 'ساعت مچی', 'ar': 'ساعة يد', 'es': 'Reloj', 'tr': 'Kol saati'}),
-  WordItem(en: 'CAMERA', category: 'everyday', difficulty: 'normal', icon: Icons.camera_alt, translations: {'en': 'Takes photographs', 'fa': 'دوربین', 'ar': 'كاميرا', 'es': 'Cámara', 'tr': 'Kamera'}),
-  WordItem(en: 'UMBRELLA', category: 'everyday', difficulty: 'hard', icon: Icons.umbrella, translations: {'en': 'Protects from rain', 'fa': 'چتر', 'ar': 'مظلة', 'es': 'Paraguas', 'tr': 'Şemsiye'}),
+  WordItem(en: 'BED', category: 'home', difficulty: 'easy', emoji: '🛏️', cardColor: Color(0xFF3B82F6), translations: {'en': 'Furniture for sleeping', 'fa': 'تخت خواب', 'ar': 'سرير', 'es': 'Cama', 'tr': 'Yatak'}),
+  WordItem(en: 'CUP', category: 'home', difficulty: 'easy', emoji: '☕', cardColor: Color(0xFFEC4899), translations: {'en': 'Container for drinking', 'fa': 'فنجان', 'ar': 'كوب', 'es': 'Taza', 'tr': 'Fincan'}),
+  WordItem(en: 'LAMP', category: 'home', difficulty: 'easy', emoji: '🛋️', cardColor: Color(0xFFF59E0B), translations: {'en': 'Living room comfort', 'fa': 'مبل / چراغ', 'ar': 'أريكة', 'es': 'Sofá', 'tr': 'Koltuk'}),
+  WordItem(en: 'CHAIR', category: 'home', difficulty: 'normal', emoji: '🪑', cardColor: Color(0xFF8B5CF6), translations: {'en': 'Seat for one person', 'fa': 'صندلی', 'ar': 'كرسي', 'es': 'Silla', 'tr': 'Sandalye'}),
+  WordItem(en: 'MIRROR', category: 'home', difficulty: 'normal', emoji: '🪞', cardColor: Color(0xFF06B6D4), translations: {'en': 'Reflects your image', 'fa': 'آینه', 'ar': 'مرآة', 'es': 'Espejo', 'tr': 'Ayna'}),
+  WordItem(en: 'CURTAIN', category: 'home', difficulty: 'hard', emoji: '🪟', cardColor: Color(0xFF10B981), translations: {'en': 'Window cover', 'fa': 'پنجره / پرده', 'ar': 'نافذة', 'es': 'Ventana', 'tr': 'Pencere'}),
+  WordItem(en: 'CAT', category: 'animals', difficulty: 'easy', emoji: '🐱', cardColor: Color(0xFFF97316), translations: {'en': 'Small furry pet', 'fa': 'گربه', 'ar': 'قطة', 'es': 'Gato', 'tr': 'Kedi'}),
+  WordItem(en: 'DOG', category: 'animals', difficulty: 'easy', emoji: '🐶', cardColor: Color(0xFF3B82F6), translations: {'en': 'Loyal barking pet', 'fa': 'سگ', 'ar': 'كلب', 'es': 'Perro', 'tr': 'Köpek'}),
+  WordItem(en: 'BIRD', category: 'animals', difficulty: 'easy', emoji: '🦜', cardColor: Color(0xFF10B981), translations: {'en': 'Colorful flying bird', 'fa': 'پرنده', 'ar': 'طائر', 'es': 'Pájaro', 'tr': 'Kuş'}),
+  WordItem(en: 'RABBIT', category: 'animals', difficulty: 'normal', emoji: '🐰', cardColor: Color(0xFFEC4899), translations: {'en': 'Animal with long ears', 'fa': 'خرگوش', 'ar': 'أرنب', 'es': 'Conejo', 'tr': 'Tavşan'}),
+  WordItem(en: 'ELEPHANT', category: 'animals', difficulty: 'hard', emoji: '🐘', cardColor: Color(0xFF6366F1), translations: {'en': 'Huge grey animal', 'fa': 'فیل', 'ar': 'فيل', 'es': 'Elefante', 'tr': 'Fil'}),
+  WordItem(en: 'EYE', category: 'body', difficulty: 'easy', emoji: '👁️', cardColor: Color(0xFF0EA5E9), translations: {'en': 'Organ for seeing', 'fa': 'چشم', 'ar': 'عين', 'es': 'Ojo', 'tr': 'Göz'}),
+  WordItem(en: 'HAND', category: 'body', difficulty: 'easy', emoji: '✋', cardColor: Color(0xFFF59E0B), translations: {'en': 'End of arm with fingers', 'fa': 'دست', 'ar': 'يد', 'es': 'Mano', 'tr': 'El'}),
+  WordItem(en: 'HEART', category: 'body', difficulty: 'normal', emoji: '❤️', cardColor: Color(0xFFEF4444), translations: {'en': 'Organ pumping blood', 'fa': 'قلب', 'ar': 'قلب', 'es': 'Corazón', 'tr': 'Kalp'}),
+  WordItem(en: 'SHOULDER', category: 'body', difficulty: 'hard', emoji: '💪', cardColor: Color(0xFF8B5CF6), translations: {'en': 'Arm and shoulder', 'fa': 'شانه و بازو', 'ar': 'كتف', 'es': 'Hombro', 'tr': 'Omuz'}),
+  WordItem(en: 'KEY', category: 'everyday', difficulty: 'easy', emoji: '🔑', cardColor: Color(0xFFEAB308), translations: {'en': 'Opens a lock', 'fa': 'کلید', 'ar': 'مفتاح', 'es': 'Llave', 'tr': 'Anahtar'}),
+  WordItem(en: 'WATCH', category: 'everyday', difficulty: 'normal', emoji: '⌚', cardColor: Color(0xFF14B8A6), translations: {'en': 'Worn on the wrist', 'fa': 'ساعت مچی', 'ar': 'ساعة يد', 'es': 'Reloj', 'tr': 'Kol saati'}),
+  WordItem(en: 'CAMERA', category: 'everyday', difficulty: 'normal', emoji: '📷', cardColor: Color(0xFF6366F1), translations: {'en': 'Takes photographs', 'fa': 'دوربین', 'ar': 'كاميرا', 'es': 'Cámara', 'tr': 'Kamera'}),
+  WordItem(en: 'UMBRELLA', category: 'everyday', difficulty: 'hard', emoji: '☂️', cardColor: Color(0xFFEC4899), translations: {'en': 'Protects from rain', 'fa': 'چتر', 'ar': 'مظلة', 'es': 'Paraguas', 'tr': 'Şemsiye'}),
 ];
 const Map<String, Map<String, String>> uiStrings = {
-  'en': {'title': 'PictoSpell', 'next': 'Next Word', 'hint1': '1 Letter (15)', 'hintFull': 'Full Word (50)', 'modeImg': 'Image Mode', 'modeWord': 'Word Mode', 'all': 'All Categories', 'home': 'Home Items', 'animals': 'Animals', 'body': 'Body Parts', 'everyday': 'Everyday', 'easy': 'Easy', 'normal': 'Normal', 'hard': 'Hard'},
-  'fa': {'title': 'پیکتواسپل', 'next': 'کلمه بعدی', 'hint1': 'یک حرف (۱۵)', 'hintFull': 'کل کلمه (۵۰)', 'modeImg': 'حالت تصویر', 'modeWord': 'حالت کلمه', 'all': 'همه دسته‌ها', 'home': 'وسایل خانه', 'animals': 'حیوانات', 'body': 'اعضای بدن', 'everyday': 'وسایل روزمره', 'easy': 'آسان', 'normal': 'متوسط', 'hard': 'سخت'},
-  'ar': {'title': 'بيكتوسبيل', 'next': 'الكلمة التالية', 'hint1': 'حرف واحد (15)', 'hintFull': 'الكلمة كاملة (50)', 'modeImg': 'وضع الصورة', 'modeWord': 'وضع الكلمة', 'all': 'كل الفئات', 'home': 'أدوات المنزل', 'animals': 'الحيوانات', 'body': 'أعضاء الجسم', 'everyday': 'أدوات يومية', 'easy': 'سهل', 'normal': 'متوسط', 'hard': 'صعب'},
-  'es': {'title': 'PictoSpell', 'next': 'Siguiente', 'hint1': '1 Letra (15)', 'hintFull': 'Palabra (50)', 'modeImg': 'Modo Imagen', 'modeWord': 'Modo Palabra', 'all': 'Todas', 'home': 'Hogar', 'animals': 'Animales', 'body': 'Cuerpo', 'everyday': 'Cotidiano', 'easy': 'Fácil', 'normal': 'Normal', 'hard': 'Difícil'},
-  'tr': {'title': 'PictoSpell', 'next': 'Sonraki', 'hint1': '1 Harf (15)', 'hintFull': 'Tam Kelime (50)', 'modeImg': 'Resim Modu', 'modeWord': 'Kelime Modu', 'all': 'Tümü', 'home': 'Ev Eşyaları', 'animals': 'Hayvanlar', 'body': 'Vücut', 'everyday': 'Günlük', 'easy': 'Kolay', 'normal': 'Orta', 'hard': 'Zor'},
+  'en': {'title': 'PictoSpell', 'next': 'Next Word', 'hint1': '1 Letter (15)', 'hintFull': 'Full Word (50)', 'modeImg': 'Image Mode', 'modeWord': 'Word Mode', 'all': 'All Categories', 'home': 'Home Items', 'animals': 'Animals', 'body': 'Body Parts', 'everyday': 'Everyday', 'easy': 'Easy (100)', 'normal': 'Normal (200)', 'hard': 'Hard (300)', 'daily': 'Daily Bonus', 'challenge': '60s Challenge', 'vocab': 'My Vocab', 'shop': 'Coin Shop', 'freeAd': 'Watch Ad (+50 Coins)', 'buy': 'Google Play Pay', 'stage': 'Stage', 'doubleAd': 'Watch Ad (2x Coins)', 'claim': 'Claim +50'},
+  'fa': {'title': 'پیکتواسپل', 'next': 'کلمه بعدی', 'hint1': 'یک حرف (۱۵)', 'hintFull': 'کل کلمه (۵۰)', 'modeImg': 'حالت تصویر', 'modeWord': 'حالت کلمه', 'all': 'همه دسته‌ها', 'home': 'وسایل خانه', 'animals': 'حیوانات', 'body': 'اعضای بدن', 'everyday': 'وسایل روزمره', 'easy': 'آسان (۱۰۰)', 'normal': 'متوسط (۲۰۰)', 'hard': 'سخت (۳۰۰)', 'daily': 'جایزه روزانه', 'challenge': 'چالش ۶۰ ثانیه', 'vocab': 'لغات من', 'shop': 'فروشگاه سکه', 'freeAd': 'تبلیغ رایگان (+۵۰ سکه)', 'buy': 'پرداخت گوگل‌پلی', 'stage': 'مرحله', 'doubleAd': 'تبلیغ (۲ برابر سکه)', 'claim': 'دریافت +۵۰'},
+  'ar': {'title': 'بيكتوسبيل', 'next': 'الكلمة التالية', 'hint1': 'حرف (15)', 'hintFull': 'كاملة (50)', 'modeImg': 'صورة', 'modeWord': 'كلمة', 'all': 'الكل', 'home': 'المنزل', 'animals': 'الحيوانات', 'body': 'الجسم', 'everyday': 'يومية', 'easy': 'سهل (100)', 'normal': 'متوسط (200)', 'hard': 'صعب (300)', 'daily': 'مكافأة يومية', 'challenge': 'تحدي 60 ثانية', 'vocab': 'مفرداتي', 'shop': 'متجر العملات', 'freeAd': 'إعلان مجاني (+50)', 'buy': 'دفع جوجل بلاي', 'stage': 'مرحلة', 'doubleAd': 'إعلان (مضاعفة)', 'claim': 'استلام +50'},
+  'es': {'title': 'PictoSpell', 'next': 'Siguiente', 'hint1': '1 Letra (15)', 'hintFull': 'Completa (50)', 'modeImg': 'Imagen', 'modeWord': 'Palabra', 'all': 'Todas', 'home': 'Hogar', 'animals': 'Animales', 'body': 'Cuerpo', 'everyday': 'Diario', 'easy': 'Fácil (100)', 'normal': 'Normal (200)', 'hard': 'Difícil (300)', 'daily': 'Bono Diario', 'challenge': 'Reto 60s', 'vocab': 'Mi Vocabulario', 'shop': 'Tienda', 'freeAd': 'Ver Anuncio (+50)', 'buy': 'Pago Google Play', 'stage': 'Nivel', 'doubleAd': 'Anuncio (2x)', 'claim': 'Reclamar +50'},
+  'tr': {'title': 'PictoSpell', 'next': 'Sonraki', 'hint1': '1 Harf (15)', 'hintFull': 'Tamamı (50)', 'modeImg': 'Resim', 'modeWord': 'Kelime', 'all': 'Tümü', 'home': 'Ev Eşyaları', 'animals': 'Hayvanlar', 'body': 'Vücut', 'everyday': 'Günlük', 'easy': 'Kolay (100)', 'normal': 'Orta (200)', 'hard': 'Zor (300)', 'daily': 'Günlük Ödül', 'challenge': '60sn Meydan', 'vocab': 'Kelimelerim', 'shop': 'Mağaza', 'freeAd': 'Reklam İzle (+50)', 'buy': 'Google Play Öde', 'stage': 'Aşama', 'doubleAd': 'Reklam (2x)', 'claim': 'Al +50'},
 };
 
 class GameScreen extends StatefulWidget {
@@ -86,12 +89,24 @@ class _GameScreenState extends State<GameScreen> {
   List<String?> answerSlots = [];
   List<Map<String, dynamic>> bankLetters = [];
   bool isSolved = false;
+  List<WordItem> learnedWords = [];
+
+  bool isChallengeActive = false;
+  int timeLeft = 60;
+  int challengeScore = 0;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _initTts();
     _loadWord();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _initTts() async {
@@ -103,6 +118,8 @@ class _GameScreenState extends State<GameScreen> {
     await _tts.stop();
     await _tts.speak(text);
   }
+
+  int get maxStages => selectedDifficulty == 'easy' ? 100 : (selectedDifficulty == 'normal' ? 200 : 300);
 
   List<WordItem> get filteredWords {
     final list = wordDatabase.where((w) {
@@ -160,9 +177,67 @@ class _GameScreenState extends State<GameScreen> {
       setState(() {
         isSolved = true;
         coins += 10;
+        if (!learnedWords.any((w) => w.en == currentWord.en)) {
+          learnedWords.add(currentWord);
+        }
+        if (isChallengeActive) {
+          challengeScore++;
+          currentIndex++;
+          Future.delayed(const Duration(milliseconds: 450), _loadWord);
+        }
       });
       _speak(currentWord.en);
     }
+  }
+
+  void _startChallenge() {
+    _timer?.cancel();
+    setState(() {
+      isChallengeActive = true;
+      timeLeft = 60;
+      challengeScore = 0;
+    });
+    _loadWord();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (timeLeft > 0) {
+        setState(() => timeLeft--);
+      } else {
+        timer.cancel();
+        setState(() => isChallengeActive = false);
+        _showTimeUpDialog();
+      }
+    });
+  }
+  void _showTimeUpDialog() {
+    final t = uiStrings[lang]!;
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(t['challenge']!),
+        content: Text('Score: $challengeScore'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() {
+                isChallengeActive = true;
+                timeLeft = 15;
+              });
+              _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+                if (timeLeft > 0) {
+                  setState(() => timeLeft--);
+                } else {
+                  timer.cancel();
+                  setState(() => isChallengeActive = false);
+                }
+              });
+            },
+            child: const Text('+15s (Watch Ad)'),
+          ),
+          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
+        ],
+      ),
+    );
   }
 
   void _revealOneLetter() {
@@ -188,27 +263,160 @@ class _GameScreenState extends State<GameScreen> {
       coins -= 50;
       answerSlots = currentWord.en.split('');
       isSolved = true;
+      if (!learnedWords.any((w) => w.en == currentWord.en)) {
+        learnedWords.add(currentWord);
+      }
     });
     _speak(currentWord.en);
   }
+
+  void _openShop() {
+    final t = uiStrings[lang]!;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1B4B),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(t['shop']!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            ListTile(
+              tileColor: Colors.teal.shade800,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.play_circle_fill, color: Colors.amber, size: 32),
+              title: Text(t['freeAd']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+              onTap: () {
+                setState(() => coins += 50);
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 10),
+            for (final pack in [
+              {'coins': 250, 'price': '\$0.99'},
+              {'coins': 700, 'price': '\$2.49'},
+              {'coins': 2000, 'price': '\$4.99'},
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  tileColor: Colors.indigo.shade900,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  leading: const Icon(Icons.monetization_on, color: Colors.amber),
+                  title: Text('${pack['coins']} Coins'),
+                  trailing: FilledButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      showDialog(
+                        context: context,
+                        builder: (_) => AlertDialog(
+                          title: Text(t['buy']!),
+                          content: Text('${pack['coins']} Coins - ${pack['price']}'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                            FilledButton(
+                              onPressed: () {
+                                setState(() => coins += pack['coins'] as int);
+                                Navigator.pop(context);
+                              },
+                              child: const Text('Confirm'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    child: Text(pack['price'] as String),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+  void _openDailyBonus() {
+    final t = uiStrings[lang]!;
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(t['daily']!),
+        content: const Text('🎁 +50 Coins Ready!'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              setState(() => coins += 50);
+              Navigator.pop(context);
+            },
+            child: Text(t['claim']!),
+          ),
+          FilledButton(
+            onPressed: () {
+              setState(() => coins += 100);
+              Navigator.pop(context);
+            },
+            child: Text(t['doubleAd']!),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openVocab() {
+    final t = uiStrings[lang]!;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1B4B),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Text('${t['vocab']!} (${learnedWords.length})', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            Expanded(
+              child: ListView.builder(
+                itemCount: learnedWords.length,
+                itemBuilder: (_, i) {
+                  final w = learnedWords[i];
+                  return ListTile(
+                    leading: Text(w.emoji, style: const TextStyle(fontSize: 28)),
+                    title: Text(w.en, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text(w.translations[lang]!),
+                    trailing: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _speak(w.en)),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = uiStrings[lang]!;
     final isRtl = lang == 'fa' || lang == 'ar';
+    final stageNum = (currentIndex % maxStages) + 1;
 
     return Directionality(
       textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0B1120),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1E1B4B),
           title: Text(t['title']!, style: const TextStyle(fontWeight: FontWeight.bold)),
           actions: [
-            Chip(
-              avatar: const Icon(Icons.monetization_on, color: Colors.amber, size: 18),
-              label: Text('$coins', style: const TextStyle(fontWeight: FontWeight.bold)),
+            GestureDetector(
+              onTap: _openShop,
+              child: Chip(
+                backgroundColor: Colors.amber.shade900,
+                avatar: const Icon(Icons.add_circle, color: Colors.amber, size: 18),
+                label: Text('$coins', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             DropdownButton<String>(
               value: lang,
               underline: const SizedBox(),
@@ -225,7 +433,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
         body: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             children: [
               Row(
@@ -233,9 +441,9 @@ class _GameScreenState extends State<GameScreen> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: selectedCategory,
-                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10)),
+                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 8)),
                       items: ['all', 'home', 'animals', 'body', 'everyday']
-                          .map((c) => DropdownMenuItem(value: c, child: Text(t[c]!)))
+                          .map((c) => DropdownMenuItem(value: c, child: Text(t[c]!, style: const TextStyle(fontSize: 13))))
                           .toList(),
                       onChanged: (v) {
                         selectedCategory = v!;
@@ -248,9 +456,9 @@ class _GameScreenState extends State<GameScreen> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: selectedDifficulty,
-                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10)),
+                      decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 8)),
                       items: ['easy', 'normal', 'hard']
-                          .map((d) => DropdownMenuItem(value: d, child: Text(t[d]!)))
+                          .map((d) => DropdownMenuItem(value: d, child: Text(t[d]!, style: const TextStyle(fontSize: 13))))
                           .toList(),
                       onChanged: (v) {
                         selectedDifficulty = v!;
@@ -261,64 +469,98 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: true, label: Text(t['modeImg']!), icon: const Icon(Icons.image)),
-                  ButtonSegment(value: false, label: Text(t['modeWord']!), icon: const Icon(Icons.translate)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: _openDailyBonus,
+                      icon: const Icon(Icons.card_giftcard, size: 16),
+                      label: Text(t['daily']!, style: const TextStyle(fontSize: 11)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: _startChallenge,
+                      icon: const Icon(Icons.timer, size: 16),
+                      label: Text(isChallengeActive ? '$timeLeft s' : t['challenge']!, style: const TextStyle(fontSize: 11)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: _openVocab,
+                      icon: const Icon(Icons.menu_book, size: 16),
+                      label: Text(t['vocab']!, style: const TextStyle(fontSize: 11)),
+                    ),
+                  ),
                 ],
-                selected: {isImageMode},
-                onSelectionChanged: (s) => setState(() => isImageMode = s.first),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('${t['stage']!} $stageNum / $maxStages', style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold)),
+                  SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(value: true, label: Text(t['modeImg']!, style: const TextStyle(fontSize: 11))),
+                      ButtonSegment(value: false, label: Text(t['modeWord']!, style: const TextStyle(fontSize: 11))),
+                    ],
+                    selected: {isImageMode},
+                    onSelectionChanged: (s) => setState(() => isImageMode = s.first),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF312E81), Color(0xFF1E1B4B)]),
+                  gradient: LinearGradient(colors: [currentWord.cardColor.withOpacity(0.8), const Color(0xFF1E1B4B)]),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.indigoAccent.withOpacity(0.5)),
+                  border: Border.all(color: currentWord.cardColor, width: 2),
                 ),
                 child: Column(
                   children: [
                     if (isImageMode)
-                      Icon(currentWord.icon, size: 84, color: Colors.amberAccent)
+                      Text(currentWord.emoji, style: const TextStyle(fontSize: 72))
                     else
                       Text(
                         currentWord.translations[lang]!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
-                    const SizedBox(height: 12),
-                    IconButton.filledTonal(
+                    const SizedBox(height: 6),
+                    IconButton.filled(
                       onPressed: () => _speak(currentWord.en),
-                      icon: const Icon(Icons.volume_up, size: 28),
+                      icon: const Icon(Icons.volume_up, size: 26),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 6,
+                  runSpacing: 6,
                   alignment: WrapAlignment.center,
                   children: List.generate(answerSlots.length, (i) {
                     return GestureDetector(
                       onTap: () => _onClearSlot(i),
                       child: Container(
-                        width: 44,
-                        height: 48,
+                        width: 40,
+                        height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isSolved ? Colors.green.shade700 : const Color(0xFF1E293B),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: isSolved ? Colors.greenAccent : Colors.indigoAccent, width: 2),
+                          border: Border.all(color: isSolved ? Colors.greenAccent : Colors.amberAccent, width: 2),
                         ),
                         child: Text(
                           answerSlots[i] ?? '',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       ),
                     );
@@ -329,41 +571,41 @@ class _GameScreenState extends State<GameScreen> {
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 6,
+                  runSpacing: 6,
                   alignment: WrapAlignment.center,
                   children: List.generate(bankLetters.length, (i) {
                     final used = bankLetters[i]['used'] as bool;
                     return ElevatedButton(
                       onPressed: used ? null : () => _onSelectBankLetter(i),
                       style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
+                        minimumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
-                        backgroundColor: Colors.indigo,
+                        backgroundColor: Colors.deepPurple,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: Text(bankLetters[i]['char'], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                      child: Text(bankLetters[i]['char'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     );
                   }),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _revealOneLetter,
-                      child: Text(t['hint1']!, style: const TextStyle(fontSize: 12)),
+                      child: Text(t['hint1']!, style: const TextStyle(fontSize: 11)),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _revealFullWord,
-                      child: Text(t['hintFull']!, style: const TextStyle(fontSize: 12)),
+                      child: Text(t['hintFull']!, style: const TextStyle(fontSize: 11)),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: FilledButton(
                       onPressed: isSolved
@@ -372,7 +614,7 @@ class _GameScreenState extends State<GameScreen> {
                               _loadWord();
                             }
                           : null,
-                      child: Text(t['next']!, style: const TextStyle(fontSize: 12)),
+                      child: Text(t['next']!, style: const TextStyle(fontSize: 11)),
                     ),
                   ),
                 ],
