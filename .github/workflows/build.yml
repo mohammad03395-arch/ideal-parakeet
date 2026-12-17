@@ -1,0 +1,37 @@
+name: Build Android APK & AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Create Android Platform Files
+        run: flutter create . --org com.pictospell.game --project-name pictospell
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Build APK
+        run: flutter build apk --release
+      - name: Build Google Play AAB
+        run: flutter build appbundle --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PictoSpell-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload Google Play AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: PictoSpell-GooglePlay-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
