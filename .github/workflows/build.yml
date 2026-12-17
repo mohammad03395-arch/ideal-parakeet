@@ -17,21 +17,23 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Create Android Platform Files
-        run: flutter create . --org com.pictospell.game --project-name pictospell
-      - name: Get dependencies
-        run: flutter pub get
-      - name: Build APK
-        run: flutter build apk --release
-      - name: Build Google Play AAB
-        run: flutter build appbundle --release
+      - name: Prepare Clean Flutter Project
+        run: |
+          mkdir temp_app
+          cd temp_app
+          flutter create . --org com.pictospell.game --project-name pictospell
+          cp -f ../pubspec.yaml ./pubspec.yaml
+          cp -f ../lib/main.dart ./lib/main.dart
+          flutter pub get
+          flutter build apk --release
+          flutter build appbundle --release
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PictoSpell-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: temp_app/build/app/outputs/flutter-apk/app-release.apk
       - name: Upload Google Play AAB
         uses: actions/upload-artifact@v4
         with:
           name: PictoSpell-GooglePlay-AAB
-          path: build/app/outputs/bundle/release/app-release.aab
+          path: temp_app/build/app/outputs/bundle/release/app-release.aab
